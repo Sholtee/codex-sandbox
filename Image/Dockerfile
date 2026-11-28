@@ -53,6 +53,7 @@ COPY config.toml AGENTS.md /etc/codex/
 # Use 6-8 printable ASCII characters; override VNC_PASSWORD at runtime to change it.
 ENV VNC_PASSWORD=codexdev \
     CODEX_HOME=/home/codex/.codex \
+    NUGET_HTTP_CACHE_PATH=/workspace/Artifacts/NuGet/http-cache \
     DISPLAY=:1 \
     XDG_RUNTIME_DIR=/tmp/runtime-codex \
     SHELL=/usr/bin/pwsh \
