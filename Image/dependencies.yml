@@ -23,6 +23,7 @@ services:
         APT_PACKAGES: |-
           [
             "chromium", // Browser inside the desktop for sign-in and web links.
+            "clang", // Compiler driver for .NET Native AOT publishing.
             "dbus-daemon", // Supplies dbus-run-session for the desktop session bus.
             "desktop-file-utils", // Refreshes desktop entries and URI-handler registrations.
             "fonts-dejavu-core", // Basic desktop and browser text fonts.
