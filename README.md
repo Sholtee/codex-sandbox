@@ -1,6 +1,6 @@
 # Codex desktop in Docker
 
-Run the Codex desktop in your browser and work on a local Git checkout. The container includes PowerShell, .NET, Node.js with npm, Git, Python, uv, and Serena with C# support.
+Run the Codex desktop in your browser and work on a local Git checkout. The container includes PowerShell, .NET, Node.js with npm, Git, Python, uv, and Serena with language servers for C#, PowerShell, TypeScript, and JavaScript.
 
 ## Start your first session
 
@@ -42,5 +42,6 @@ The viewer listens on `127.0.0.1`. If you run two sandboxes at once, give each i
 
 - Edit [Image/dependencies.yml](Image/dependencies.yml) to change tool versions or add Debian and Python packages. `CHATGPT_VERSION` defaults to `latest`. Set it to a specific release if you want to pin the desktop app.
 - Edit [Image/AGENTS.md](Image/AGENTS.md) for instructions Codex should follow in every project using this image. Put instructions specific to one repository in that repository’s `AGENTS.md`.
+- Select Serena’s language servers in the mounted checkout’s `.serena/project.yml`. To enable all the bundled servers, set `language_servers: [csharp, powershell, typescript]`. The `typescript` server handles both TypeScript and JavaScript.
 
 After changing either image file or updating the sandbox, rebuild and start it with `docker compose up -d --build`. To refresh the image tags and fetch the configured desktop app again, run `docker compose build --pull --no-cache` followed by `docker compose up -d`.

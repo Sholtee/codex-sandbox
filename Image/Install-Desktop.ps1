@@ -12,11 +12,11 @@ $PSNativeCommandUseErrorActionPreference = $true
 # Runs only while building the image. Every package and setting stays inside it.
 
 # Keep executables outside the persistent home so image upgrades also update
-# existing profiles. Seed Roslyn's writable cache at startup, without downloads.
+# existing profiles. Seed Serena's language-server cache at startup from the image.
 uv venv --python /usr/bin/python3 /opt/serena
 uv pip install --python /opt/serena/bin/python @(ConvertFrom-Json -InputObject $env:UV_PACKAGES)
 ln --symbolic /opt/serena/bin/serena /usr/local/bin/serena
-serena download-ls-dependencies csharp
+serena download-ls-dependencies csharp powershell typescript
 Move-Item -LiteralPath /root/.serena/language_servers/static -Destination /opt/serena-language-servers
 uv cache clean
 
