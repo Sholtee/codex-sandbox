@@ -18,6 +18,9 @@ pwsh -Login -NoProfile -NonInteractive -WorkingDirectory / -Command {
   $PSNativeCommandUseErrorActionPreference = $true
   pwsh --version
   dotnet --version
+  node --version
+  npm --version
+  npx --version
   git --version
   python3 --version
   uv --version

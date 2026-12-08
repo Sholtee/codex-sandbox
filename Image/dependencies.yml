@@ -13,39 +13,38 @@ services:
     build:
       args:
         DEBIAN_VERSION: trixie-slim        # Desktop base image
-        DOTNET_VERSION: "11.0"             # SDK and runtime for the workspace
+        DOTNET_VERSION: "latest"           # Supplies the SDK, runtime, and PowerShell
+        NODE_VERSION: current              # Node.js image tag, including npm and npx
         UV_VERSION: "0.13.7"               # Creates Serena's Python environment
-        POWERSHELL_VERSION: "7.6.9"        # Runs setup, desktop supervision, and workspace commands
-        POWERSHELL_PREREQUISITES: ca-certificates curl
         CHATGPT_VERSION: "latest"          # Desktop app and bundled Codex CLI; use a numeric version to pin it
-        # Build arguments are scalars, so pass APT arguments as a commented JSON array.
-        # Use "package" for the available version or "package=version" to pin it.
+        # List one Debian package per line. Use package=version to pin a version.
         APT_PACKAGES: |-
-          [
-            "chromium", // Browser inside the desktop for sign-in and web links.
-            "clang", // Compiler driver for .NET Native AOT publishing.
-            "dbus-daemon", // Supplies dbus-run-session for the desktop session bus.
-            "desktop-file-utils", // Refreshes desktop entries and URI-handler registrations.
-            "fonts-dejavu-core", // Basic desktop and browser text fonts.
-            "fonts-noto-color-emoji", // Emoji rendering in the desktop and browser.
-            "git", // Repository operations in the workspace.
-            "novnc", // Browser-based viewer for the virtual desktop.
-            "openbox", // Window manager for the desktop application and browser.
-            "patch", // Applies source patches in the workspace.
-            "procps", // Process inspection tools for development and diagnostics.
-            "python3", // Interpreter for Serena.
-            "libgssapi-krb5-2", // Kerberos/GSSAPI native support for .NET.
-            "libicu76", // Unicode and globalization support for .NET.
-            "libssl3t64", // TLS and cryptography support for .NET.
-            "libstdc++6", // C++ runtime required by .NET native components.
-            "zlib1g", // Native compression support for .NET.
-            "tigervnc-standalone-server", // Virtual X display and VNC server.
-            "tigervnc-tools", // Supplies tigervncpasswd for viewer authentication.
-            "websockify", // Bridges the browser viewer's WebSocket connection to VNC.
-            "x11-utils", // Supplies xdpyinfo for display readiness and health checks.
-            "xdg-utils" // Desktop URL opening and default application integration.
-          ]
-        # Pass uv requirements in the same format; use "package==version" to pin one.
+          ca-certificates  # Trust store for HTTPS downloads.
+          chromium  # Browser inside the desktop for sign-in and web links.
+          clang  # Compiler driver for .NET Native AOT publishing.
+          curl  # Downloads the desktop package.
+          dbus-daemon  # Supplies dbus-run-session for the desktop session bus.
+          desktop-file-utils  # Refreshes desktop entries and URI-handler registrations.
+          fonts-dejavu-core  # Basic desktop and browser text fonts.
+          fonts-noto-color-emoji  # Emoji rendering in the desktop and browser.
+          git  # Repository operations in the workspace.
+          libatomic1  # Atomic operations for native runtime components.
+          libgssapi-krb5-2  # Kerberos/GSSAPI native support for .NET.
+          libicu76  # Unicode and globalization support for .NET.
+          libssl3t64  # TLS and cryptography support for .NET.
+          libstdc++6  # C++ runtime required by .NET native components.
+          novnc  # Browser-based viewer for the virtual desktop.
+          openbox  # Window manager for the desktop application and browser.
+          patch  # Applies source patches in the workspace.
+          procps  # Process inspection tools for development and diagnostics.
+          python3  # Interpreter for Serena.
+          tigervnc-standalone-server  # Virtual X display and VNC server.
+          tigervnc-tools  # Supplies tigervncpasswd for viewer authentication.
+          websockify  # Bridges the browser viewer's WebSocket connection to VNC.
+          x11-utils  # Supplies xdpyinfo for display readiness and health checks.
+          xdg-utils  # Desktop URL opening and default application integration.
+          zlib1g  # Native compression support for .NET.
+        # Pass uv requirements as a commented JSON array. Use "package==version" to pin one.
         UV_PACKAGES: |-
           [
             "serena-agent" // Code navigation and editing through MCP.

@@ -10,18 +10,11 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
 # Runs only while building the image. Every package and setting stays inside it.
-# Chromium handles sign-in; Openbox and TigerVNC supply the virtual desktop;
-# noVNC/websockify expose it to the host browser. The remaining packages provide
-# desktop integration, fonts, readiness probes, and development dependencies.
-apt-get update
-apt-get install -y --no-install-recommends @(ConvertFrom-Json -InputObject $env:APT_PACKAGES)
 
 # Keep executables outside the persistent home so image upgrades also update
 # existing profiles. Seed Roslyn's writable cache at startup, without downloads.
 uv venv --python /usr/bin/python3 /opt/serena
 uv pip install --python /opt/serena/bin/python @(ConvertFrom-Json -InputObject $env:UV_PACKAGES)
-# Desktop login shells reset PATH, so expose both tools in a standard directory.
-ln --symbolic /usr/share/dotnet/dotnet /usr/local/bin/dotnet
 ln --symbolic /opt/serena/bin/serena /usr/local/bin/serena
 serena download-ls-dependencies csharp
 Move-Item -LiteralPath /root/.serena/language_servers/static -Destination /opt/serena-language-servers
@@ -34,7 +27,6 @@ curl --fail --location --retry 3 $(if ($env:CHATGPT_VERSION -eq 'latest') {
 }) --output /tmp/chatgpt.deb
 apt-get install -y --no-install-recommends /tmp/chatgpt.deb
 Remove-Item -LiteralPath /tmp/chatgpt.deb
-Get-ChildItem -LiteralPath /var/lib/apt/lists -Force | Remove-Item -Recurse -Force
 
 git config --system --add safe.directory /workspace
 useradd --create-home --uid 1000 --user-group --shell /usr/bin/pwsh codex

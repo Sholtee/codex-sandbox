@@ -7,16 +7,19 @@
 #############################################################################
 
 ARG DOTNET_VERSION
+ARG NODE_VERSION
 ARG UV_VERSION
 ARG DEBIAN_VERSION
+# Microsoft's image supplies the .NET SDK and PowerShell, both absent from Trixie's repositories.
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS dotnet
+# Trixie packages Node 20. The official image lets us track Node Current with its bundled npm and npx.
+FROM node:${NODE_VERSION}-${DEBIAN_VERSION} AS node
+# Use Astral's uv and uvx binaries because Debian Trixie and its backports lack a uv CLI package.
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 FROM debian:${DEBIAN_VERSION}
 
 # BuildKit supplies amd64/arm64.
 ARG TARGETARCH
-ARG POWERSHELL_VERSION
-ARG POWERSHELL_PREREQUISITES
 
 ENV POWERSHELL_TELEMETRY_OPTOUT=true \
     POWERSHELL_UPDATECHECK=Off \
@@ -24,26 +27,28 @@ ENV POWERSHELL_TELEMETRY_OPTOUT=true \
     DOTNET_CLI_TELEMETRY_OPTOUT=true
 
 COPY --from=dotnet /usr/share/dotnet /usr/share/dotnet
+COPY --from=dotnet /usr/share/powershell /usr/share/powershell
+COPY --from=node /usr/local/ /usr/local/
 COPY --from=uv /uv /uvx /usr/local/bin/
 
-# PowerShell must exist before Docker can use it as the build shell.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ${POWERSHELL_PREREQUISITES} \
-    && curl --fail --location --retry 3 \
-        "https://packages.microsoft.com/repos/microsoft-debian-trixie-prod/pool/main/p/powershell/powershell_${POWERSHELL_VERSION}-1.deb_${TARGETARCH}.deb" \
-        --output /tmp/powershell.deb \
-    && apt-get install -y --no-install-recommends /tmp/powershell.deb \
-    && rm /tmp/powershell.deb
-
-SHELL ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]
-
-ARG CHATGPT_VERSION
 ARG APT_PACKAGES
+ARG CHATGPT_VERSION
 ARG UV_PACKAGES
 COPY Install-Desktop.ps1 /tmp/Install-Desktop.ps1
 COPY container-browser.desktop /usr/share/applications/container-browser.desktop
-RUN & /tmp/Install-Desktop.ps1
-RUN Remove-Item -LiteralPath /tmp/Install-Desktop.ps1
+
+# Keep the APT index until the desktop installer has resolved the local .deb's dependencies.
+RUN apt-get update \
+    && printf '%s\n' "$APT_PACKAGES" \
+        | sed 's/#.*//' \
+        | xargs -r apt-get install -y --no-install-recommends \
+    && ln -s /usr/share/dotnet/dotnet /usr/local/bin/dotnet \
+    && ln -s /usr/share/powershell/pwsh /usr/bin/pwsh \
+    && /usr/sbin/add-shell /usr/bin/pwsh \
+    && pwsh -NoLogo -NoProfile -NonInteractive -File /tmp/Install-Desktop.ps1 \
+    && rm -rf /tmp/Install-Desktop.ps1 /var/lib/apt/lists/*
+
+SHELL ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]
 
 COPY Start-Desktop.ps1 Test-Desktop.ps1 Test-Development.ps1 /usr/local/bin/
 COPY --chmod=0755 launch-chatgpt.sh container-browser.sh /usr/local/bin/
