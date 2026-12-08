@@ -48,8 +48,6 @@ RUN apt-get update \
     && pwsh -NoLogo -NoProfile -NonInteractive -File /tmp/Install-Desktop.ps1 \
     && rm -rf /tmp/Install-Desktop.ps1 /var/lib/apt/lists/*
 
-SHELL ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]
-
 COPY Start-Desktop.ps1 Test-Desktop.ps1 Test-Development.ps1 /usr/local/bin/
 COPY --chmod=0755 launch-chatgpt.sh container-browser.sh /usr/local/bin/
 COPY config.toml AGENTS.md /etc/codex/

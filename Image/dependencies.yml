@@ -15,7 +15,7 @@ services:
         DEBIAN_VERSION: trixie-slim        # Desktop base image
         DOTNET_VERSION: "latest"           # Supplies the SDK, runtime, and PowerShell
         NODE_VERSION: current              # Node.js image tag, including npm and npx
-        UV_VERSION: "0.13.7"               # Creates Serena's Python environment
+        UV_VERSION: "latest"               # Creates Serena's Python environment
         CHATGPT_VERSION: "latest"          # Desktop app and bundled Codex CLI; use a numeric version to pin it
         # List one Debian package per line. Use package=version to pin a version.
         APT_PACKAGES: |-
