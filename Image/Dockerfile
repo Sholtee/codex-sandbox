@@ -6,17 +6,19 @@
 #                                                                           #
 #############################################################################
 
+# Require the image versions from dependencies.yml before pulling any base image.
+
 ARG DOTNET_VERSION
 ARG NODE_VERSION
 ARG UV_VERSION
 ARG DEBIAN_VERSION
 # Microsoft's image supplies the .NET SDK and PowerShell, both absent from Trixie's repositories.
-FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS dotnet
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION:?} AS dotnet
 # Trixie packages Node 20. The official image lets us track Node Current with its bundled npm and npx.
-FROM node:${NODE_VERSION}-${DEBIAN_VERSION} AS node
+FROM node:${NODE_VERSION:?}-${DEBIAN_VERSION:?} AS node
 # Use Astral's uv and uvx binaries because Debian Trixie and its backports lack a uv CLI package.
-FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
-FROM debian:${DEBIAN_VERSION}
+FROM ghcr.io/astral-sh/uv:${UV_VERSION:?} AS uv
+FROM debian:${DEBIAN_VERSION:?}
 
 # BuildKit supplies amd64/arm64.
 ARG TARGETARCH
