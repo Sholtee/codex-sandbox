@@ -8,6 +8,8 @@ You’ll need Docker with Linux containers and Docker Compose v2 or later. The o
 
 From the sandbox directory (the folder containing `compose.yaml`), run these commands. The initializer finds your workspace and creates a local `.env` file. Compose builds the image on the first start and runs the desktop in the background.
 
+If the initializer detects a [YubiKey](#use-a-yubikey-for-fido-sign-in), it shares the FIDO interface with the sandbox. Add `-NoYubiKey` to the initializer command to opt out.
+
 ```sh
 pwsh -NoProfile -File ./Initialize-Sandbox.ps1
 docker compose up -d
@@ -37,6 +39,16 @@ VNC_PASSWORD=codexdev
 `CODEX_WORKSPACE_PATH` points to the folder you want to open as `/workspace`. Use an absolute path or one relative to the sandbox directory. On Linux, the folder must be writable by UID/GID 1000.
 
 The viewer listens on `127.0.0.1`. If you run two sandboxes at once, give each its own `CODEX_SANDBOX_NAME` and `NOVNC_PORT`, then use that port in the viewer URL. Choose a throwaway viewer password of 6–8 printable ASCII characters. Run `docker compose up -d` to apply `.env` changes.
+
+## Use a YubiKey for FIDO sign-in
+
+Connect the key before running [Initialize-Sandbox.ps1](Initialize-Sandbox.ps1). Discovery works on a local Linux Docker host. On Windows, start Docker Desktop with the WSL 2 backend and [attach the key to WSL](https://learn.microsoft.com/en-us/windows/wsl/connect-usb) first.
+
+To check detection without changing `.env`, run [Get-YubiKeyDevice.ps1](Get-YubiKeyDevice.ps1) from the sandbox directory.
+
+```sh
+pwsh -NoProfile -File ./Get-YubiKeyDevice.ps1
+```
 
 ## Customize the tools and Codex instructions
 

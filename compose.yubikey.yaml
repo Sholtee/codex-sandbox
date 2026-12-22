@@ -1,0 +1,12 @@
+#############################################################################
+#                                                                           #
+# compose.yubikey.yaml                                                      #
+#                                                                           #
+# Author: Denes Solti                                                       #
+#                                                                           #
+#############################################################################
+
+services:
+  codex:
+    devices:
+      - "${CODEX_YUBIKEY_DEVICE:?Set CODEX_YUBIKEY_DEVICE in .env}:${CODEX_YUBIKEY_DEVICE}:rw"

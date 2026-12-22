@@ -44,6 +44,7 @@ services:
           x11-utils  # Supplies xdpyinfo for display readiness and health checks.
           xdg-utils  # Desktop URL opening and default application integration.
           zlib1g  # Native compression support for .NET.
+          fido2-tools  # FIDO2 security key diagnostics.
         # Pass uv requirements as a commented JSON array. Use "package==version" to pin one.
         UV_PACKAGES: |-
           [
